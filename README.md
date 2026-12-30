@@ -11,7 +11,7 @@ Docs: https://email-validation.org/docs/sdks/objective-c/
 On a Mac, build the library and link your program with it:
 
 ```bash
-git clone --depth 1 --branch v1.0.0 https://github.com/email-validation-dev/email-validation-objc.git
+git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-objc.git
 make -C email-validation-objc
 clang -fobjc-arc -Iemail-validation-objc/include app.m email-validation-objc/build/libEmailValidationObjC.a -framework Foundation -o app
 ```
@@ -21,7 +21,7 @@ In Xcode, drag the folders `include` and `src` into your project instead, and ad
 It is not in CocoaPods' own list of pods. A `Podfile` can name the repository (not tried with CocoaPods yet):
 
 ```ruby
-pod 'EmailValidationObjC', :git => 'https://github.com/email-validation-dev/email-validation-objc.git', :tag => 'v1.0.0'
+pod 'EmailValidationObjC', :git => 'https://github.com/email-validation-dev/email-validation-objc.git', :tag => 'v1.0.1'
 ```
 
 In your code, `#import <EmailValidationObjC/EmailValidationObjC.h>`. Every call is
@@ -117,14 +117,37 @@ Create a job from a list (sent as JSON) and wait for it:
 
 ```objc
 NSError *error = nil;
-EVABulkJob *job = [client.bulk createWithInput:[EVABulkInput inputWithEmails:@[ @"accepted@sandbox.email-validation.org" ]]
-                                       options:nil
-                                         error:&error];
+EVABulkInput *list = [EVABulkInput inputWithEmails:@[
+    @"accepted@sandbox.email-validation.org", @"catch_all@sandbox.email-validation.org"
+]];
+EVABulkJob *job = [client.bulk createWithInput:list options:nil error:&error];
 EVAWaitOptions *wait = [[EVAWaitOptions alloc] init];
-wait.timeout = @600;
-wait.onProgress = ^(EVABulkJob *polled) { printf("%s %lld\n", polled.status.UTF8String, polled.processed); };
-EVABulkJob *done = job ? [client.bulk waitForJob:job.jobId options:wait error:&error] : nil;
-printf("%s\n", done.status.UTF8String);
+wait.onProgress = ^(EVABulkJob *polled) {
+    printf("%s %lld\n", polled.status.UTF8String, polled.processed);
+};
+job = job ? [client.bulk waitForJob:job.jobId options:wait error:&error] : nil;
+
+if ([job.status isEqualToString:EVABulkJobStatusCompleted]) {
+    // all rows, to a file, resumed after an interruption: mail only the rows whose ev_action is "send"
+    int64_t bytes = 0;
+    if (![client.bulk downloadJob:job.jobId
+                        toFileURL:[NSURL fileURLWithPath:@"results.csv"]
+                          options:nil
+                     bytesWritten:&bytes
+                            error:&error]) {
+        fprintf(stderr, "%s\n", error.description.UTF8String);
+        exit(1);
+    }
+    printf("%lld bytes in results.csv\n", bytes);
+} else if (job) {
+    // failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+    // (buy credits, then startJob:)
+    fprintf(stderr, "job %s: %s (%s)\n", job.jobId.UTF8String, job.status.UTF8String, (job.errorCode ?: @"-").UTF8String);
+    exit(1);
+} else {
+    fprintf(stderr, "%s\n", error.description.UTF8String);
+    exit(1);
+}
 ```
 
 A file goes as is, with its length: `inputWithData:`, `inputWithText:` (content, never a path), `inputWithStream:`

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1] - 2026-12-30
+
+### Changed
+
+- The README's first bulk example saves the results and stops with an error when the job did not complete. Only the
+  version number changes in the code.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added

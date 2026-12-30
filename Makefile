@@ -3,7 +3,7 @@
 #   make           the static library build/libEmailValidationObjC.a
 #   make clean
 
-VERSION := 1.0.0
+VERSION := 1.0.1
 CC := xcrun clang
 BUILD ?= build
 MIN_MACOS ?= 11.0
