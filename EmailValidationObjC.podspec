@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'EmailValidationObjC'
-  s.version = '1.0.1'
+  s.version = '1.0.2'
   s.summary = 'The official Objective-C client for the email-validation.org API.'
   s.description = 'Validate addresses, run bulk jobs, read credits, usage and status, and verify webhooks. Foundation only.'
   s.homepage = 'https://email-validation.org/docs/sdks/objective-c/'

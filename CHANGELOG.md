@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - 2026-12-31
+
+### Security
+
+- Security fixes. Please update to 1.0.2.
+
 ## [1.0.1] - 2026-12-30
 
 ### Changed

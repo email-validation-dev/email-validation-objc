@@ -616,11 +616,11 @@ static NSTimeInterval EVABackoff(NSInteger attempt) {
         BOOL success = status >= 200 && status < 300;
         if (response) {
             call.answeredStatus = status;
-            // a header that quotes the key is dropped: a request id goes into errors
+            // a header that quotes the key or an address is dropped: a request id goes into errors
             NSDictionary<NSString *, NSString *> *given = response.headers;
             NSMutableDictionary<NSString *, NSString *> *kept = [NSMutableDictionary dictionary];
             for (NSString *name in given) {
-                if (!EVAQuotesKey(given[name], _apiKey)) kept[name] = given[name];
+                if (!EVAQuotesRequest(given[name], _apiKey)) kept[name] = given[name];
             }
             call.answeredHeaders = kept;
         }

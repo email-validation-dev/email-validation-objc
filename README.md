@@ -11,7 +11,7 @@ Docs: https://email-validation.org/docs/sdks/objective-c/
 On a Mac, build the library and link your program with it:
 
 ```bash
-git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-objc.git
+git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-objc.git
 make -C email-validation-objc
 clang -fobjc-arc -Iemail-validation-objc/include app.m email-validation-objc/build/libEmailValidationObjC.a -framework Foundation -o app
 ```
@@ -21,7 +21,7 @@ In Xcode, drag the folders `include` and `src` into your project instead, and ad
 It is not in CocoaPods' own list of pods. A `Podfile` can name the repository (not tried with CocoaPods yet):
 
 ```ruby
-pod 'EmailValidationObjC', :git => 'https://github.com/email-validation-dev/email-validation-objc.git', :tag => 'v1.0.1'
+pod 'EmailValidationObjC', :git => 'https://github.com/email-validation-dev/email-validation-objc.git', :tag => 'v1.0.2'
 ```
 
 In your code, `#import <EmailValidationObjC/EmailValidationObjC.h>`. Every call is

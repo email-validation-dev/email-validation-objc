@@ -24,9 +24,9 @@ FOUNDATION_EXPORT EVAError *EVAMakeError(EVAErrorKind kind, NSInteger status, NS
 FOUNDATION_EXPORT EVAError *EVAConnectionError(NSString *code);
 FOUNDATION_EXPORT EVAError *EVAErrorFromResponse(NSInteger status, NSDictionary<NSString *, NSString *> *headers,
                                                  NSData *body, NSDate *now, NSString *key);
-/// Whether a text holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API can
-/// repeat the request, and with it the key.
-FOUNDATION_EXPORT BOOL EVAQuotesKey(NSString *text, NSString *key);
+/// Whether a text holds 12 characters of the key in a row, a shorter key as a whole, or an address (an @, or the %40 a
+/// URL has for it): a proxy in front of the API can repeat the request.
+FOUNDATION_EXPORT BOOL EVAQuotesRequest(NSString *text, NSString *key);
 FOUNDATION_EXPORT NSError *EVAArgumentError(NSString *message);
 FOUNDATION_EXPORT EVAErrorKind EVAKindForStatus(NSInteger status);
 /// Whole seconds from a Retry-After value against `now`, or nil.

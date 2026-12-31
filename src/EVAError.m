@@ -114,7 +114,10 @@ EVAErrorKind EVAKindForStatus(NSInteger status) {
     return EVAErrorKindServer;
 }
 
-BOOL EVAQuotesKey(NSString *text, NSString *key) {
+BOOL EVAQuotesRequest(NSString *text, NSString *key) {
+    // an address: a proxy in front of the API can repeat the request, and an error's text ends in logs
+    if ([text rangeOfString:@"@" options:NSLiteralSearch].location != NSNotFound) return YES;
+    if ([text rangeOfString:@"%40" options:NSLiteralSearch].location != NSNotFound) return YES;
     NSUInteger run = MIN((NSUInteger)12, key.length);
     for (NSUInteger i = 0; i + run <= key.length; i++) {
         NSString *part = [key substringWithRange:NSMakeRange(i, run)];
@@ -123,7 +126,7 @@ BOOL EVAQuotesKey(NSString *text, NSString *key) {
     return NO;
 }
 
-// A message or request id that quotes the key is left out.
+// A message or request id that quotes the key or an address is left out.
 EVAError *EVAErrorFromResponse(NSInteger status, NSDictionary<NSString *, NSString *> *headers, NSData *body,
                                NSDate *now, NSString *key) {
     NSString *code = nil;
@@ -137,10 +140,10 @@ EVAError *EVAErrorFromResponse(NSInteger status, NSDictionary<NSString *, NSStri
             if ([c isKindOfClass:[NSString class]] && [EVAErrorCodes() containsObject:c]) {
                 code = c;
                 id m = envelope[@"message"];
-                message = [m isKindOfClass:[NSString class]] && !EVAQuotesKey(m, key) ? m : c;
+                message = [m isKindOfClass:[NSString class]] && !EVAQuotesRequest(m, key) ? m : c;
             }
             id r = envelope[@"request_id"];
-            if ([r isKindOfClass:[NSString class]] && !EVAQuotesKey(r, key)) requestId = r;
+            if ([r isKindOfClass:[NSString class]] && !EVAQuotesRequest(r, key)) requestId = r;
         }
     }
     if (!code) {

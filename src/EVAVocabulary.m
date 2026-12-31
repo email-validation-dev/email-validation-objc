@@ -1,6 +1,6 @@
 #import "EVAInternal.h"
 
-NSString *const EVASDKVersion = @"1.0.1";
+NSString *const EVASDKVersion = @"1.0.2";
 NSString *const EVADefaultBaseURL = @"https://api.email-validation.org";
 NSString *const EVAEUBaseURL = @"https://api-eu.email-validation.org";
 NSString *const EVASandboxDomain = @"sandbox.email-validation.org";
